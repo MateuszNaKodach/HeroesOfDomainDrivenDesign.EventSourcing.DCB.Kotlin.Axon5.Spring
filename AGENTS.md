@@ -1,6 +1,8 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file guides every coding agent harness (Claude Code, Codex, Gemini, Cursor, ...) working in this repository.
+Claude Code reads it through the `@AGENTS.md` import in `CLAUDE.md`. Keep it tool-neutral, and keep it under
+32,768 bytes, Codex's default `project_doc_max_bytes`.
 
 ## Project Overview
 
