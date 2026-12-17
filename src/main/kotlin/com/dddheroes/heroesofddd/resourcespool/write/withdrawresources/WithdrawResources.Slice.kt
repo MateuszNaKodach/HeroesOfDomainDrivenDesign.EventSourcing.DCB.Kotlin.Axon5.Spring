@@ -80,10 +80,10 @@ private class WithdrawResourcesCommandHandler {
     fun handle(
         command: WithdrawResources,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState,
+        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

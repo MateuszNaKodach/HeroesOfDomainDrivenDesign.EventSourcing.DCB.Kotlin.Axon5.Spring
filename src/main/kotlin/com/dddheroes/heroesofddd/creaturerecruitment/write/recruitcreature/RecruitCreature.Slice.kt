@@ -124,10 +124,10 @@ private class RecruitCreatureCommandHandler {
     fun handle(
         command: RecruitCreature,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: RecruitCreatureEventSourcedState,
+        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: RecruitCreatureEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

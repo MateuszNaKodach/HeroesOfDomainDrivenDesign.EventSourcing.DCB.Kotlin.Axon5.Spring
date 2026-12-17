@@ -16,6 +16,7 @@ import org.axonframework.messaging.queryhandling.gateway.QueryGateway
 import org.axonframework.test.fixture.AxonTestFixture
 import org.axonframework.test.fixture.Given
 import org.axonframework.test.fixture.Then
+import org.axonframework.test.fixture.When
 import org.axonframework.test.fixture.awaitAndExpect
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,6 +39,16 @@ internal class GetDwellingByIdSpringSliceTest @Autowired constructor(
         "GOLD" to 2000, "WOOD" to 0, "ORE" to 0,
         "MERCURY" to 1, "SULFUR" to 0, "CRYSTAL" to 0, "GEMS" to 0
     )
+
+    @Test
+    fun `given no dwelling built, when get dwelling by id, then no result`() {
+        fixture.When { nothing() } Then {
+            expect { cfg ->
+                val result = queryDwellingById(cfg, DwellingId.random())
+                assertThat(result).isNull()
+            }
+        }
+    }
 
     @Test
     fun `given dwelling built, when get dwelling by id, then dwelling returned`() {
@@ -96,7 +107,7 @@ internal class GetDwellingByIdSpringSliceTest @Autowired constructor(
         }
     }
 
-    private fun queryDwellingById(cfg: Configuration, dwellingId: DwellingId): GetDwellingById.Result =
+    private fun queryDwellingById(cfg: Configuration, dwellingId: DwellingId): GetDwellingById.Result? =
         cfg.getComponent(QueryGateway::class.java)
             .query(GetDwellingById(gameId, dwellingId), GetDwellingById.Result::class.java)
             .orTimeout(1, TimeUnit.SECONDS)
