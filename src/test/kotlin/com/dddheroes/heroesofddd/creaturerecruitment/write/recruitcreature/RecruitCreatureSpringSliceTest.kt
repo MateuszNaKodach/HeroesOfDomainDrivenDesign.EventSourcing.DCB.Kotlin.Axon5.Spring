@@ -16,11 +16,17 @@ import org.axonframework.test.fixture.*
 import org.junit.jupiter.api.RepeatedTest
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import java.util.*
 
+/**
+ * Closes its Spring context afterwards: both recruit slices handle `CreatureRecruitment.RecruitCreature`, and a cached
+ * context of the other slice stays subscribed on the shared Axon Server and would handle some of this test's commands.
+ */
 @TestPropertySource(properties = ["slices.creaturerecruitment.write.recruitcreature.enabled=true"])
 @HeroesAxonSpringBootTest
+@DirtiesContext
 internal class RecruitCreatureSpringSliceTest @Autowired constructor(
     private val sliceUnderTest: AxonTestFixture
 ) {
