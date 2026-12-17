@@ -153,10 +153,10 @@ private class ProclaimWeekSymbolCommandHandler {
     fun handle(
         command: ProclaimWeekSymbol,
         metadata: AxonMetadata,                                              // AF5 Kotlin extension
-        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState, // AF5
+        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState?, // AF5
         eventAppender: EventAppender                                         // AF5 - replaces AggregateLifecycle.apply()
     ): CommandHandlerResult = resultOf {                                      // Project Style
-        val events = decide(command, eventSourced.state)                     // Project Style - functional decide()
+        val events = decide(command, eventSourced?.state ?: initialState)     // Project Style - functional decide()
         eventAppender.append(events, metadata)                               // AF5 - explicit event appending
         events.toCommandResult()                                             // Project Style
     }
