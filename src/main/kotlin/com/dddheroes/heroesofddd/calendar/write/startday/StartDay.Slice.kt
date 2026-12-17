@@ -138,10 +138,10 @@ private class StartDayCommandHandler {
     fun handle(
         command: StartDay,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.CALENDAR_ID) eventSourced: StartDayEventSourcedState,
+        @InjectEntity(idProperty = EventTags.CALENDAR_ID) eventSourced: StartDayEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

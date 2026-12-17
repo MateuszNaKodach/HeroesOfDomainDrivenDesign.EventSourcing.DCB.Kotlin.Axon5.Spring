@@ -78,8 +78,8 @@ private class GetDwellingByIdQueryHandler {
     @QueryHandler
     fun handle(
         query: GetDwellingById,
-        @InjectEntity(idProperty = EventTags.DWELLING_ID) dwelling: DwellingInlineProjection
-    ): GetDwellingById.Result? = dwelling.state.takeIf { it != initialState }
+        @InjectEntity(idProperty = EventTags.DWELLING_ID) dwelling: DwellingInlineProjection?
+    ): GetDwellingById.Result? = dwelling?.state?.takeIf { it != initialState }
 
 }
 
