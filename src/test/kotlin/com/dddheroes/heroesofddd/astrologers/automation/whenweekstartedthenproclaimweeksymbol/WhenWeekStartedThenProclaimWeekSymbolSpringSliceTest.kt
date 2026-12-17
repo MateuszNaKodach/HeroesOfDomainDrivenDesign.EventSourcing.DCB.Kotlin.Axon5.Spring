@@ -11,6 +11,7 @@ import com.dddheroes.heroesofddd.calendar.write.Day
 import com.dddheroes.heroesofddd.calendar.write.Month
 import com.dddheroes.heroesofddd.calendar.write.Week
 import com.dddheroes.heroesofddd.shared.domain.identifiers.CreatureId
+import org.axonframework.extension.spring.config.EventProcessorDefinition
 import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.test.fixture.AxonTestFixture
 import org.axonframework.test.fixture.Given
@@ -57,6 +58,18 @@ internal class WhenWeekStartedThenProclaimWeekSymbolSpringSliceTest @Autowired c
         @Primary
         fun deterministicWeekSymbolCalculator(): WeekSymbolCalculator =
             WeekSymbolCalculator { _ -> WeekSymbol(weekOf = CreatureId("angel"), growth = 5) }
+
+        /**
+         * Temporary, remove once https://github.com/AxonIQ/axoniq-framework/issues/880 is fixed.
+         *
+         * Starts the automation at the head of the event store, so it does not first react to the `DayStarted` events
+         * that other test classes stored. On PostgreSQL, those replays send a command from an event handler, and the
+         * event that command appends stays unfinalized, which rejects every later command for the same astrologers.
+         */
+        @Bean
+        fun automationStartsAtHead(): EventProcessorDefinition =
+            EventProcessorDefinition.pooledStreamingMatching("Automation_WhenWeekStartedThenProclaimWeekSymbol")
+                .customized { it.initialToken { source -> source.latestToken(null) } }
     }
 
     @Test
