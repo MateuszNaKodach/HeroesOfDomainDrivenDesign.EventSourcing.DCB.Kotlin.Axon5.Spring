@@ -25,6 +25,7 @@ import org.axonframework.messaging.commandhandling.annotation.Command
 import org.axonframework.messaging.commandhandling.annotation.CommandHandler
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
 import org.axonframework.messaging.eventhandling.gateway.EventAppender
+import org.axonframework.modelling.annotation.CreateIfMissing
 import org.axonframework.modelling.annotation.InjectEntity
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.ResponseEntity
@@ -113,13 +114,14 @@ private class FinishDayEventSourcedState private constructor(val state: State) {
 private class FinishDayCommandHandler {
 
     @CommandHandler
+    @CreateIfMissing
     fun handle(
         command: FinishDay,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.CALENDAR_ID) eventSourced: FinishDayEventSourcedState?,
+        @InjectEntity(idProperty = EventTags.CALENDAR_ID) eventSourced: FinishDayEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

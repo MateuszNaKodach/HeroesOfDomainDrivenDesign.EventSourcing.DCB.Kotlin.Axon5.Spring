@@ -17,6 +17,7 @@ import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.messaging.commandhandling.annotation.Command
 import org.axonframework.messaging.commandhandling.annotation.CommandHandler
 import org.axonframework.messaging.eventhandling.gateway.EventAppender
+import org.axonframework.modelling.annotation.CreateIfMissing
 import org.axonframework.modelling.annotation.InjectEntity
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
@@ -77,13 +78,14 @@ private class WithdrawResourcesEventSourcedState private constructor(val state: 
 private class WithdrawResourcesCommandHandler {
 
     @CommandHandler
+    @CreateIfMissing
     fun handle(
         command: WithdrawResources,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState?,
+        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
