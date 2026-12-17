@@ -117,7 +117,7 @@ private fun evolve(state: State, event: CalendarEvent): State = when (event) {
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.calendar", name = ["write.startday.enabled"])
-@EventSourced(tagKey = EventTags.CALENDAR_ID)
+@EventSourced(tagKey = EventTags.CALENDAR_ID, idType = CalendarId::class)
 private class StartDayEventSourcedState private constructor(val state: State) {
 
     @EntityCreator

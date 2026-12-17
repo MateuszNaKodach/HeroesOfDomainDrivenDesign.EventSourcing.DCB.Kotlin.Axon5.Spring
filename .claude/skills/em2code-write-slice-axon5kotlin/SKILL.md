@@ -85,7 +85,7 @@ by automations don't need an HTTP endpoint. Skip the Presentation section and RE
 
 **Spring Boot** — entity and handler auto-discovered by Spring:
 
-- `@EventSourced(tagKey = "tagName")` on entity (single tag) or `@EventSourcedEntity` + `@EventCriteriaBuilder` (
+- `@EventSourced(tagKey = "tagName", idType = XxxId::class)` on entity (single tag; `idType` is the id value class, see "Identifier value classes" below) or `@EventSourcedEntity` + `@EventCriteriaBuilder` (
   multi-tag)
 - `@Component` on handler class
 - Auto-registered by Spring
@@ -233,6 +233,26 @@ value class Day(val raw: Int) {
 **Add domain operations (`next()`, `isLast`, etc.) to value classes** so that `decide()` works entirely with value
 objects and never unwraps to `.raw`. The `decide()` function is pure domain logic — it should speak the domain language,
 not escape to primitives. Reserve `.raw` for boundaries: REST layer, cross-BC mapping, serialization.
+
+**Identifier value classes** (`DwellingId`, `ArmyId`, ...) need two more things, because the project uses the axon-kotlin
+extension, which reads a value-class id property as the value class itself:
+
+- register the entity with that type: `@EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class)`;
+  without it every command fails with `MissingRepositoryException`;
+- override `toString()` to return `raw`: the entity loads its events by the tag `id.toString()`, while events are
+  stored with the raw value. Without it the entity silently loads no events. `EntityTagValuesProbeTest` checks this
+  for every id; add a case for a new id.
+
+```kotlin
+@JvmInline
+value class DwellingId(val raw: String) {
+    init {
+        require(raw.isNotBlank()) { "Dwelling ID cannot be empty" }
+    }
+
+    override fun toString(): String = raw
+}
+```
 
 **Concise naming — no redundant suffixes.** Name domain operations using only what the containing type does
 NOT already convey. Prefer `left()` / `right()` / `upper()` / `lower()` over `leftNeighbor()` / `rightNeighbor()`

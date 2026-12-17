@@ -59,7 +59,7 @@ private fun evolve(state: State, event: ResourcesPoolEvent): State = when (event
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.resourcespool", name = ["write.withdrawresources.enabled"])
-@EventSourced(tagKey = EventTags.RESOURCES_POOL_ID)
+@EventSourced(tagKey = EventTags.RESOURCES_POOL_ID, idType = ResourcesPoolId::class)
 private class WithdrawResourcesEventSourcedState private constructor(val state: State) {
 
     @EntityCreator

@@ -87,7 +87,7 @@ private fun evolve(state: State, event: ArmyEvent): State = when (event) {
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.armies", name = ["write.removecreaturefromarmy.enabled"])
-@EventSourced(tagKey = EventTags.ARMY_ID)
+@EventSourced(tagKey = EventTags.ARMY_ID, idType = ArmyId::class)
 private class RemoveCreatureFromArmyEventSourcedState private constructor(val state: State) {
 
     @EntityCreator

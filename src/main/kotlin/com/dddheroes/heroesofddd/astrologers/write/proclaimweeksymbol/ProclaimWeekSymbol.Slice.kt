@@ -73,7 +73,7 @@ private fun evolve(state: State, event: AstrologersEvent): State = when (event) 
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.astrologers", name = ["write.proclaimweeksymbol.enabled"])
-@EventSourced(tagKey = EventTags.ASTROLOGERS_ID) // ConsistencyBoundary
+@EventSourced(tagKey = EventTags.ASTROLOGERS_ID, idType = AstrologersId::class) // ConsistencyBoundary
 private class ProclaimWeekSymbolEventSourcedState private constructor(val state: State) {
 
     @EntityCreator

@@ -44,7 +44,7 @@ Remove command marker interface - no single aggregate to route to.
 
 ```
 AF4: @AggregateIdentifier on field, @TargetAggregateIdentifier on command
-AF5: @EventSourced(tagKey = "tagName") on entity, @InjectEntity(idProperty = "tagName") on handler
+AF5: @EventSourced(tagKey = "tagName", idType = XxxId::class) on entity, @InjectEntity(idProperty = "tagName") on handler
 ```
 
 The tagKey string (e.g., `"dwellingId"`) must match both the `EventTags` constant and the command property name.
