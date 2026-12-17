@@ -21,10 +21,17 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import java.time.Duration
 import java.util.*
 
+/**
+ * Closes its Spring context afterwards. `ProclaimWeekSymbolSpringSliceTest`
+ * also handles `Astrologers.ProclaimWeekSymbol`.
+ * A cached context of that test stays subscribed on the shared Axon Server
+ * and would handle some of this test's commands.
+ */
 @TestPropertySource(
     properties = [
         "slices.astrologers.automation.whenweekstartedthenproclaimweeksymbol.enabled=true",
@@ -32,6 +39,7 @@ import java.util.*
     ]
 )
 @HeroesAxonSpringBootTest
+@DirtiesContext
 internal class WhenWeekStartedThenProclaimWeekSymbolSpringSliceTest @Autowired constructor(
     private val fixture: AxonTestFixture
 ) {

@@ -13,11 +13,19 @@ import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.test.fixture.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import java.util.*
 
+/**
+ * Closes its Spring context afterwards. `WhenWeekSymbolProclaimedThenIncreaseDwellingAvailableCreaturesSpringSliceTest`
+ * also handles `CreatureRecruitment.IncreaseAvailableCreatures`.
+ * A cached context of that test stays subscribed on the shared Axon Server
+ * and would handle some of this test's commands.
+ */
 @TestPropertySource(properties = ["slices.creaturerecruitment.write.increaseavailablecreatures.enabled=true"])
 @HeroesAxonSpringBootTest
+@DirtiesContext
 internal class IncreaseAvailableCreaturesSpringSliceTest @Autowired constructor(
     private val sliceUnderTest: AxonTestFixture
 ) {

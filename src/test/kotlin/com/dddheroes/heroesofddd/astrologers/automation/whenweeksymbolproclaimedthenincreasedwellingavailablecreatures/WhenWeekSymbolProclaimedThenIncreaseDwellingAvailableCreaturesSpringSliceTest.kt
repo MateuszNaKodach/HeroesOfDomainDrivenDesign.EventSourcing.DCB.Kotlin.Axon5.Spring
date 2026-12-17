@@ -18,9 +18,16 @@ import org.axonframework.test.fixture.Scenario
 import org.axonframework.test.fixture.Then
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import java.util.*
 
+/**
+ * Closes its Spring context afterwards. `IncreaseAvailableCreaturesSpringSliceTest`
+ * also handles `CreatureRecruitment.IncreaseAvailableCreatures`.
+ * A cached context of that test stays subscribed on the shared Axon Server
+ * and would handle some of this test's commands.
+ */
 @TestPropertySource(
     properties = [
         "slices.astrologers.automation.whenweeksymbolproclaimedthenincreasedwellingavailablecreatures.enabled=true",
@@ -28,6 +35,7 @@ import java.util.*
     ]
 )
 @HeroesAxonSpringBootTest
+@DirtiesContext
 internal class WhenWeekSymbolProclaimedThenIncreaseDwellingAvailableCreaturesSpringSliceTest @Autowired constructor(
     private val fixture: AxonTestFixture
 ) {
