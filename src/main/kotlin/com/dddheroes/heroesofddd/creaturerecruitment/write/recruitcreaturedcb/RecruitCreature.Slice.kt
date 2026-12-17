@@ -29,6 +29,7 @@ import org.axonframework.messaging.commandhandling.gateway.CommandGateway
 import org.axonframework.messaging.eventhandling.gateway.EventAppender
 import org.axonframework.messaging.eventstreaming.EventCriteria
 import org.axonframework.messaging.eventstreaming.Tag
+import org.axonframework.modelling.annotation.CreateIfMissing
 import org.axonframework.modelling.annotation.InjectEntity
 import org.axonframework.modelling.configuration.EntityModule
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -192,13 +193,14 @@ private class RecruitCreatureEventSourcedState private constructor(val state: St
 private class RecruitCreatureCommandHandler {
 
     @CommandHandler
+    @CreateIfMissing
     fun handle(
         command: RecruitCreature,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = "recruitmentId") eventSourced: RecruitCreatureEventSourcedState?,
+        @InjectEntity(idProperty = "recruitmentId") eventSourced: RecruitCreatureEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

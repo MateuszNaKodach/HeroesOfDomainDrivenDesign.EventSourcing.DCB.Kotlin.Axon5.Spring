@@ -24,6 +24,7 @@ import org.axonframework.messaging.commandhandling.annotation.Command
 import org.axonframework.messaging.commandhandling.annotation.CommandHandler
 import org.axonframework.messaging.commandhandling.gateway.CommandGateway
 import org.axonframework.messaging.eventhandling.gateway.EventAppender
+import org.axonframework.modelling.annotation.CreateIfMissing
 import org.axonframework.modelling.annotation.InjectEntity
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.ResponseEntity
@@ -109,13 +110,14 @@ private class AddCreatureToArmyEventSourcedState private constructor(val state: 
 private class AddCreatureToArmyCommandHandler {
 
     @CommandHandler
+    @CreateIfMissing
     fun handle(
         command: AddCreatureToArmy,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.ARMY_ID) eventSourced: AddCreatureToArmyEventSourcedState?,
+        @InjectEntity(idProperty = EventTags.ARMY_ID) eventSourced: AddCreatureToArmyEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
