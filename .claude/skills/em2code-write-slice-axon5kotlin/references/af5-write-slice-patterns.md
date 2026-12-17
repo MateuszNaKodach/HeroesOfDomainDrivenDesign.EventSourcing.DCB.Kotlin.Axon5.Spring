@@ -111,10 +111,10 @@ private class BuildDwellingCommandHandler {
     fun handle(
         command: BuildDwelling,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: BuildDwellingEventSourcedState,
+        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: BuildDwellingEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
@@ -158,6 +158,8 @@ private class BuildDwellingRestApi(private val commandGateway: CommandGateway) {
 - `@Component` on handler - auto-registered by Spring
 - `@InjectEntity(idProperty = EventTags.DWELLING_ID)` - the command property named `dwellingId` is used to filter events
   by tag
+- The injected entity is nullable (`BuildDwellingEventSourcedState?`), and `decide` falls back to `initialState`: since
+  Axon Framework 5.3.0 an id with no events gives no entity, and a non-null parameter throws `EntityNotFoundException`
 - `@ConditionalOnProperty` on BOTH entity and handler classes (and REST)
 - Tested with Spring Boot test (project's `@AxonSpringBootTest` meta-annotation + `springTestFixture`)
 
@@ -202,10 +204,10 @@ private class ProclaimWeekSymbolCommandHandler {
     fun handle(
         command: ProclaimWeekSymbol,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState,
+        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
@@ -400,10 +402,10 @@ private class RecruitCreatureCommandHandler {
     fun handle(
         command: RecruitCreature,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = "recruitmentId") eventSourced: RecruitCreatureEventSourcedState,
+        @InjectEntity(idProperty = "recruitmentId") eventSourced: RecruitCreatureEventSourcedState?,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced.state)
+        val events = decide(command, eventSourced?.state ?: initialState)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
