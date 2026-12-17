@@ -93,7 +93,7 @@ private fun evolve(state: State, event: DwellingEvent): State = when (event) {
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.creaturerecruitment", name = ["write.builddwelling.enabled"])
-@EventSourced(tagKey = EventTags.DWELLING_ID) // ConsistencyBoundary
+@EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class) // ConsistencyBoundary
 private class BuildDwellingEventSourcedState private constructor(val state: State) {
 
     @EntityCreator
@@ -154,7 +154,8 @@ private class BuildDwellingRestApi(private val commandGateway: CommandGateway) {
 
 ### Spring Boot Pattern Characteristics
 
-- `@EventSourced(tagKey = EventTags.DWELLING_ID)` - all events matching this tag are replayed
+- `@EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class)` - all events matching this tag are
+  replayed; `idType` is the id value class, which must have `toString() = raw` (see SKILL.md, "Identifier value classes")
 - `@Component` on handler - auto-registered by Spring
 - `@InjectEntity(idProperty = EventTags.DWELLING_ID)` - the command property named `dwellingId` is used to filter events
   by tag

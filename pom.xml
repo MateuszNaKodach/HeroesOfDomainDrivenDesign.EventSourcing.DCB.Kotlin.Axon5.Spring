@@ -53,6 +53,11 @@
     </repositories>
     
     <dependencies>
+        <dependency>
+            <groupId>org.axonframework.extensions.kotlin</groupId>
+            <artifactId>axon-kotlin</artifactId>
+            <version>${axon.version}</version>
+        </dependency>
         <!-- Axon Framework Dependencies -->
         <dependency>
             <groupId>org.axonframework.extensions.spring</groupId>

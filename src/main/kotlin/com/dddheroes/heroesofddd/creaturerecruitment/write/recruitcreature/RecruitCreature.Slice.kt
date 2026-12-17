@@ -100,7 +100,7 @@ private fun evolve(state: State, event: DwellingEvent): State = when (event) {
 ///////////////////////////////////////////
 
 @ConditionalOnProperty(prefix = "slices.creaturerecruitment", name = ["write.recruitcreature.enabled"])
-@EventSourced(tagKey = EventTags.DWELLING_ID) // ConsistencyBoundary
+@EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class) // ConsistencyBoundary
 private class RecruitCreatureEventSourcedState private constructor(val state: State) {
 
     @EntityCreator

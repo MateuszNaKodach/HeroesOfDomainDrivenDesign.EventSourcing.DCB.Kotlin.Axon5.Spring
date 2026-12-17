@@ -54,7 +54,7 @@ private fun evolve(state: GetDwellingById.Result, event: DwellingEvent): GetDwel
 }
 
 @ConditionalOnProperty(prefix = "slices.creaturerecruitment", name = ["read.getdwellingbyid.enabled"])
-@EventSourced(tagKey = EventTags.DWELLING_ID)
+@EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class)
 private class DwellingInlineProjection private constructor(val state: GetDwellingById.Result) {
 
     @EntityCreator
