@@ -16,6 +16,7 @@ import org.axonframework.test.fixture.AxonTestFixture
 import org.axonframework.test.fixture.Given
 import org.axonframework.test.fixture.Scenario
 import org.axonframework.test.fixture.Then
+import org.axonframework.test.fixture.When
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
@@ -79,6 +80,33 @@ internal class WhenWeekStartedThenProclaimWeekSymbolSpringSliceTest @Autowired c
                 event(DayStarted(calendarId, month = Month(1), week = Week(1), day = Day(3)), gameMetadata)
             } Then {
                 await({ it.noCommands() }, Duration.ofSeconds(5))
+            }
+        }
+    }
+
+    @Test
+    fun `PROBE command on the same astrologers 2s after the automation dispatched one`() {
+        val symbol = WeekSymbol(weekOf = CreatureId("angel"), growth = 5)
+        val astrologersId = AstrologersId(calendarId.raw)
+        fixture.Scenario {
+            Given {
+                event(DayStarted(calendarId, month = Month(1), week = Week(1), day = Day(1)), gameMetadata)
+            } Then {
+                await({
+                    it.commandsMatch { commands ->
+                        commands.map { c -> c.payload() }.any { c -> c == ProclaimWeekSymbol(astrologersId, MonthWeek(1, 1), symbol) }
+                    }
+                }, Duration.ofSeconds(5))
+            }
+        }
+        Thread.sleep(2000)
+        fixture.Scenario {
+            Given {
+                noPriorActivity()
+            } When {
+                command(ProclaimWeekSymbol(astrologersId, MonthWeek(1, 2), symbol), gameMetadata)
+            } Then {
+                success()
             }
         }
     }
