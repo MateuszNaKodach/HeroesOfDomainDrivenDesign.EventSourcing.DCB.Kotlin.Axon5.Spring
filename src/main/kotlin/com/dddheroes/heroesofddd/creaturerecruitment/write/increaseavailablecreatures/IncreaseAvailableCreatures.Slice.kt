@@ -17,7 +17,7 @@ import com.dddheroes.sdk.application.resultOf
 import com.dddheroes.sdk.application.toCommandResult
 import com.dddheroes.sdk.restapi.toResponseEntity
 import org.axonframework.eventsourcing.annotation.EventSourcingHandler
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator
+import org.axonframework.eventsourcing.annotation.reflection.ForcedEntityCreator
 import org.axonframework.extension.spring.stereotype.EventSourced
 import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.messaging.commandhandling.annotation.Command
@@ -84,7 +84,7 @@ private fun evolve(state: State, event: DwellingEvent): State = when (event) {
 @EventSourced(tagKey = EventTags.DWELLING_ID, idType = DwellingId::class) // ConsistencyBoundary
 private class IncreaseAvailableCreaturesEventSourcedState private constructor(val state: State) {
 
-    @EntityCreator
+    @ForcedEntityCreator
     constructor() : this(initialState)
 
     @EventSourcingHandler
@@ -112,10 +112,10 @@ private class IncreaseAvailableCreaturesCommandHandler {
     fun handle(
         command: IncreaseAvailableCreatures,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: IncreaseAvailableCreaturesEventSourcedState?,
+        @InjectEntity(idProperty = EventTags.DWELLING_ID) eventSourced: IncreaseAvailableCreaturesEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }

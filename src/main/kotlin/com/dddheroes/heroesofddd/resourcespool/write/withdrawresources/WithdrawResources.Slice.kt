@@ -11,7 +11,7 @@ import com.dddheroes.sdk.application.CommandHandlerResult
 import com.dddheroes.sdk.application.resultOf
 import com.dddheroes.sdk.application.toCommandResult
 import org.axonframework.eventsourcing.annotation.EventSourcingHandler
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator
+import org.axonframework.eventsourcing.annotation.reflection.ForcedEntityCreator
 import org.axonframework.extension.spring.stereotype.EventSourced
 import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.messaging.commandhandling.annotation.Command
@@ -62,7 +62,7 @@ private fun evolve(state: State, event: ResourcesPoolEvent): State = when (event
 @EventSourced(tagKey = EventTags.RESOURCES_POOL_ID, idType = ResourcesPoolId::class)
 private class WithdrawResourcesEventSourcedState private constructor(val state: State) {
 
-    @EntityCreator
+    @ForcedEntityCreator
     constructor() : this(initialState)
 
     @EventSourcingHandler
@@ -80,10 +80,10 @@ private class WithdrawResourcesCommandHandler {
     fun handle(
         command: WithdrawResources,
         metadata: AxonMetadata,
-        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState?,
+        @InjectEntity(idProperty = EventTags.RESOURCES_POOL_ID) eventSourced: WithdrawResourcesEventSourcedState,
         eventAppender: EventAppender
     ): CommandHandlerResult = resultOf {
-        val events = decide(command, eventSourced?.state ?: initialState)
+        val events = decide(command, eventSourced.state)
         eventAppender.append(events, metadata)
         events.toCommandResult()
     }
