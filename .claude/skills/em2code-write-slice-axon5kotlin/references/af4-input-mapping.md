@@ -89,7 +89,7 @@ AF5: eventAppender.append(events, metadata)  // injected into handler
 
 ```
 AF4: @CreationPolicy(AggregateCreationPolicy.CREATE_IF_MISSING) on handler
-AF5: @EntityCreator on no-arg constructor returning initialState
+AF5: @ForcedEntityCreator on no-arg constructor returning initialState
 ```
 
 ### DomainRule classes

@@ -125,13 +125,13 @@ In AF5, the aggregate concept is replaced by two separated components: an **Enti
 // Annotations below are from Axon Framework 5
 
 import org.axonframework.eventsourcing.annotation.EventSourcingHandler   // AF5
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator // AF5
+import org.axonframework.eventsourcing.annotation.reflection.ForcedEntityCreator // AF5
 import org.axonframework.extension.spring.stereotype.EventSourced       // AF5 Spring extension
 
 @EventSourced(tagKey = EventTags.ASTROLOGERS_ID)    // AF5 Spring - replaces @Aggregate + @AggregateIdentifier
 private class ProclaimWeekSymbolEventSourcedState private constructor(val state: State) {
 
-    @EntityCreator                                   // AF5 - replaces @CreationPolicy(CREATE_IF_MISSING)
+    @ForcedEntityCreator                             // AF5 - replaces @CreationPolicy(CREATE_IF_MISSING)
     constructor() : this(initialState)
 
     @EventSourcingHandler                            // AF5 - same name, new package, returns NEW instance (immutable)
@@ -153,10 +153,10 @@ private class ProclaimWeekSymbolCommandHandler {
     fun handle(
         command: ProclaimWeekSymbol,
         metadata: AxonMetadata,                                              // AF5 Kotlin extension
-        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState?, // AF5
+        @InjectEntity(idProperty = EventTags.ASTROLOGERS_ID) eventSourced: ProclaimWeekSymbolEventSourcedState, // AF5
         eventAppender: EventAppender                                         // AF5 - replaces AggregateLifecycle.apply()
     ): CommandHandlerResult = resultOf {                                      // Project Style
-        val events = decide(command, eventSourced?.state ?: initialState)     // Project Style - functional decide()
+        val events = decide(command, eventSourced.state)                       // Project Style - functional decide()
         eventAppender.append(events, metadata)                               // AF5 - explicit event appending
         events.toCommandResult()                                             // Project Style
     }
@@ -171,7 +171,7 @@ private class ProclaimWeekSymbolCommandHandler {
 | `@AggregateIdentifier`               | `tagKey` parameter on `@EventSourced`                                  |
 | `@TargetAggregateIdentifier`         | `@InjectEntity(idProperty = ...)` on handler parameter                 |
 | `AggregateLifecycle.apply(event)`    | `EventAppender.append(events)`                                         |
-| `@CreationPolicy(CREATE_IF_MISSING)` | `@EntityCreator` constructor returning initial state                   |
+| `@CreationPolicy(CREATE_IF_MISSING)` | `@ForcedEntityCreator` constructor returning initial state             |
 | `@EventSourcingHandler` (mutates)    | `@EventSourcingHandler` (returns new immutable instance)               |
 | `@CommandHandler` inside aggregate   | `@CommandHandler` in a separate class                                  |
 | Command handler + state = one class  | Entity (state) and handler are separate classes                        |
@@ -440,7 +440,7 @@ Almost every Axon annotation moved to a new package:
 | N/A (new in AF5)             | —                                           | `org.axonframework.eventsourcing.annotation.EventTag`                 |
 | N/A (new in AF5)             | —                                           | `org.axonframework.messaging.eventhandling.gateway.EventAppender`     |
 | N/A (new in AF5)             | —                                           | `org.axonframework.modelling.annotation.InjectEntity`                 |
-| N/A (new in AF5)             | —                                           | `org.axonframework.eventsourcing.annotation.reflection.EntityCreator` |
+| N/A (new in AF5)             | —                                           | `org.axonframework.eventsourcing.annotation.reflection.ForcedEntityCreator` |
 
 ---
 
@@ -454,7 +454,7 @@ The migration from AF4 to AF5 touches two layers:
 2. Replace `@AggregateIdentifier` with tag-based identity (`@EventTag` on events, `tagKey` on entity)
 3. Remove `@TargetAggregateIdentifier` from commands, use `@InjectEntity(idProperty = ...)` on handler
 4. Replace `AggregateLifecycle.apply()` with `EventAppender.append()`
-5. Replace `@CreationPolicy(CREATE_IF_MISSING)` with `@EntityCreator` constructor
+5. Replace `@CreationPolicy(CREATE_IF_MISSING)` with `@ForcedEntityCreator` constructor
 6. Make `@EventSourcingHandler` return new entity instances (immutability)
 7. Separate command handler into its own class (no longer inside the aggregate/entity)
 8. Update all import packages

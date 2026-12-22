@@ -197,7 +197,7 @@ This ensures compile-time safety: adding a new event to the sealed interface bre
 
 **Exception: `else ->` IS allowed for non-sealed interfaces.** Cross-module slices (subscribing to events from multiple bounded contexts via non-sealed `HeroesEvent`) cannot use exhaustive `when` because the compiler cannot enforce it. In this case, `else -> state` is the correct fallback. However, every subscribed event type and its state impact must still be reviewed manually when adding new events to any of the participating modules.
 
-**Entity**: Private class wrapping `val state: State`. Constructor with `@EntityCreator` returns `initialState`. Each
+**Entity**: Private class wrapping `val state: State`. Constructor with `@ForcedEntityCreator` returns `initialState`. Each
 `@EventSourcingHandler` returns new entity instance via `evolve()`. In `@EventCriteriaBuilder` methods,
 `.andBeingOneOfTypes(...)` **MUST use `"Namespace.Name"` strings** (e.g., `"CreatureRecruitment.DwellingBuilt"`), NEVER
 `ClassName::class.java.getName()`. The type name is the `@Event` annotation's `namespace` + `"."` + `name`.
