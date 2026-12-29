@@ -77,7 +77,7 @@ class TagResolverPr5387ProbeTest {
         AgentBuilder.Default()
             .disableClassFormatChanges()
             .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-            .type(nameStartsWith<TypeDescription>("com.dddheroes.heroesofddd").and(nameStartsWith<TypeDescription>("com.dddheroes.heroesofddd.probe").not()))
+            .type(nameStartsWith<TypeDescription>("com.dddheroes.heroesofddd").and(not(nameStartsWith<TypeDescription>("com.dddheroes.heroesofddd.probe"))))
             .transform { builder, _, _, _, _ ->
                 builder.visit(Advice.to(GetterAdvice::class.java).on(nameStartsWith<MethodDescription>("get").and(not(isAbstract()))))
             }
