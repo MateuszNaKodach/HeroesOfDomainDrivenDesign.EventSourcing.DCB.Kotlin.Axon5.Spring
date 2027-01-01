@@ -107,7 +107,15 @@ Format:
 ## Step 7: Finalize
 
 9. Update slice status to `"ready"` for ALL implemented slices: call `mcp__proophboard__update_slice_status` for each.
-10. **Update CLAUDE.md with learnings** — before committing, check if any edited files revealed knowledge worth preserving:
+10. **Write learnings where they will be read next time**: before committing, check if any edited files revealed knowledge worth preserving, and put each learning by kind:
+    - **A fact about one bounded context or module** (pattern, gotcha, fixture, config, slice dependency): add it to the
+      `AGENTS.md` of that module folder, closest to the changed code. If the folder has none, create it, plus a
+      one-line `CLAUDE.md` next to it containing `@AGENTS.md`, as at the repo root. Codex reads the module `AGENTS.md`
+      when started in that folder or below; Claude Code reads it through that `CLAUDE.md` when it opens a file there.
+    - **A lesson about running this skill itself**: add it to a `## Gotchas` section at the end of this `SKILL.md`.
+    - **Only repo-wide rules** go into the root `AGENTS.md`, which must stay under 32,768 bytes.
+
+    What counts as a learning:
     - Patterns or conventions specific to that bounded context or module
     - Gotchas or non-obvious requirements discovered during implementation
     - Dependencies between files or slices that aren't obvious from the board
