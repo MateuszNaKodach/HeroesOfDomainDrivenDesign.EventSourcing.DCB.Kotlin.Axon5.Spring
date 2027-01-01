@@ -12,11 +12,13 @@ import org.axonframework.extensions.kotlin.AxonMetadata
 import org.axonframework.test.fixture.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.TestPropertySource
 import java.util.*
 
 @TestPropertySource(properties = ["slices.calendar.write.finishday.enabled=true"])
 @HeroesAxonSpringBootTest
+@DirtiesContext
 internal class FinishDaySpringSliceTest @Autowired constructor(
     private val sliceUnderTest: AxonTestFixture
 ) {
